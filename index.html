@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Grade 10 Pathway Selection DSS</title>
+
+<style>
+:root{
+    --primary:#2563eb;
+    --primary-dark:#1e40af;
+    --bg1:#0f172a;
+    --bg2:#1e293b;
+    --card:#ffffff;
+    --border:#e5e7eb;
+    --text:#111827;
+    --muted:#6b7280;
+    --result:#ecf3ff;
+}
+
+*{
+    box-sizing:border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    background:linear-gradient(135deg, var(--bg1), var(--bg2));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.box{
+    width:430px;
+    background:var(--card);
+    padding:24px;
+    border-radius:10px;
+    box-shadow:0 20px 35px rgba(0,0,0,0.25);
+}
+
+.box h2{
+    margin:0 0 15px 0;
+    text-align:center;
+    font-size:20px;
+    color:var(--text);
+}
+
+form{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+input{
+    padding:10px 12px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    font-size:14px;
+    color:var(--text);
+}
+
+input::placeholder{
+    color:var(--muted);
+}
+
+input:focus{
+    outline:none;
+    border-color:var(--primary);
+    box-shadow:0 0 0 2px rgba(37,99,235,0.15);
+}
+
+button{
+    margin-top:6px;
+    padding:11px;
+    border:none;
+    border-radius:6px;
+    background:var(--primary);
+    color:white;
+    font-size:14px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:var(--primary-dark);
+}
+
+#resultBox{
+    margin-top:16px;
+    padding:14px;
+    border-radius:8px;
+    background:var(--result);
+    border-left:4px solid var(--primary);
+    font-size:14px;
+    line-height:1.6;
+    color:var(--text);
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>GRADE 10 PATHWAY SELECTION DSS</h2>
+
+    <form id="studentForm">
+        <input type="text" id="name" placeholder="Student name" required>
+
+        <input type="number" id="math" placeholder="Mathematics mark" min="0" max="100" required>
+        <input type="number" id="english" placeholder="English mark" min="0" max="100" required>
+        <input type="number" id="science" placeholder="Science mark" min="0" max="100" required>
+        <input type="number" id="social" placeholder="Social studies mark" min="0" max="100" required>
+
+        <button type="submit">Check pathways</button>
+    </form>
+
+    <div id="resultBox"></div>
+</div>
+
+<script>
+document.getElementById("studentForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const data = new FormData();
+    data.append("math", document.getElementById("math").value);
+    data.append("english", document.getElementById("english").value);
+    data.append("science", document.getElementById("science").value);
+    data.append("social", document.getElementById("social").value);
+
+    fetch("api/process.php", {
+        method: "POST",
+        body: data
+    })
+    .then(r => r.json())
+    .then(res => {
+
+        const box = document.getElementById("resultBox");
+
+        box.innerHTML =
+            "<strong>Total points:</strong> " + res.total +
+            "<br><strong>Recommended pathways:</strong><br>• " +
+            res.pathways.join("<br>• ");
+    })
+    .catch(()=>{
+        document.getElementById("resultBox").innerHTML =
+            "System error. Backend not reachable.";
+    });
+});
+</script>
+
+</body>
+</html>
